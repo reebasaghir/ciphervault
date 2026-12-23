@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CipherVault — Encrypt & Decrypt Studio</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111b33;
+      --card-2: #172444;
+      --border: #283b69;
+      --text: #eef4ff;
+      --muted: #98a9cc;
+      --accent: #38bdf8;
+      --accent-2: #2563eb;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(248, 113, 113, 0.45);
+      --danger-text: #fecaca;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, #17284e 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px 56px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .cipher-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .cipher-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 14px;
+      padding: 13px 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.16s ease;
+    }
+
+    .cipher-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .cipher-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(37, 99, 235, 0.28));
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .card {
+      background: rgba(17, 27, 51, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 20px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.16s ease;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      color: #fff;
+    }
+
+    .key-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 0.98rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 116px;
+      resize: vertical;
+    }
+
+    .hint {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .run-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      cursor: pointer;
+    }
+
+    .error {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .result {
+      margin-top: 20px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 16px;
+      display: none;
+    }
+
+    .result.show {
+      display: block;
+    }
+
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .result-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .copy-btn {
+      background: var(--card-2);
+      border: 1px solid var(--accent);
+      color: #fff;
+      border-radius: 9px;
+      padding: 7px 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+
+    .otp-key-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.84rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    @media (max-width: 600px) {
+      .cipher-bar, .key-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>CipherVault</h1>
+      <p>Double Columnar (2 Keys), Hill Cipher (3×3), aur XOR / OTP ka simple encrypt &amp; decrypt tool</p>
+    </div>
+
+    <div class="cipher-bar" role="tablist">
+      <button type="button" class="cipher-btn active" data-cipher="double">Double Columnar</button>
+      <button type="button" class="cipher-btn" data-cipher="hill">Hill Cipher (3×3)</button>
+      <button type="button" class="cipher-btn" data-cipher="xor">XOR / OTP</button>
+    </div>
+
+    <div class="card">
+      <div class="mode-toggle">
+        <button type="button" class="mode-btn active" data-mode="encrypt">Encrypt</button>
+        <button type="button" class="mode-btn" data-mode="decrypt">Decrypt</button>
+      </div>
+
+      <!-- Double Columnar (2 Keys) -->
+      <div id="opts-double" class="opts">
+        <div class="key-grid">
+          <div class="field">
+            <div class="label">Key 1</div>
+            <input type="text" id="doubleKey1" value="zebra" placeholder="e.g. zebra" />
+          </div>
+          <div class="field">
+            <div class="label">Key 2</div>
+            <input type="text" id="doubleKey2" value="cipher" placeholder="e.g. cipher" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Hill Cipher -->
+      <div id="opts-hill" class="opts" style="display:none;">
+        <div class="field">
+          <div class="label">9-Letter Key (3×3)</div>
+          <input type="text" id="hillKey" value="GYBNQKURP" maxlength="9" placeholder="e.g. GYBNQKURP" />
+          <div class="hint">Sirf 9 A–Z letters jin ka determinant mod 26 invertible ho. Spaces decrypt mein restore honge.</div>
+        </div>
+      </div>
+
+      <!-- XOR / OTP -->
+      <div id="opts-xor" class="opts" style="display:none;">
+        <div class="field">
+          <div class="label">XOR Mode</div>
+          <select id="xorMode">
+            <option value="otp">One-Time Pad (Random Base64 Key)</option>
+            <option value="repeat">Repeating Key String</option>
+          </select>
+        </div>
+        <div class="field" id="xorRepeatWrap" style="display:none;">
+          <div class="label">Secret Key</div>
+          <input type="text" id="xorKey" value="KEY" placeholder="e.g. KEY" />
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label">
+          <span id="inputLabel">Plaintext</span>
+          <span id="charCount">0 chars</span>
+        </div>
+        <textarea id="inputText" placeholder="Yahan text likhein..."></textarea>
+        <div class="hint" id="inputHint"></div>
+      </div>
+
+      <button type="button" class="run-btn" id="runBtn">Encrypt</button>
+
+      <div class="error" id="errorBox"></div>
+
+      <div class="result" id="resultBox">
+        <div class="result-head">
+          <span class="result-title" id="resultTitle">Encrypted Output</span>
+          <button type="button" class="copy-btn" id="copyBtn">Copy</button>
+        </div>
+        <pre id="resultText"></pre>
+        <div class="otp-key-box" id="otpKeyBox" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      cipher: "double",
+      mode: "encrypt",
+      lastOutput: "",
+      lastOtpKey: "",
+      hillSpaceMap: new Map(),
+      doubleMetaMap: new Map()
+    };
+
+    const cipherBtns = document.querySelectorAll(".cipher-btn");
+    const modeBtns = document.querySelectorAll(".mode-btn");
+    const xorMode = document.getElementById("xorMode");
+    const xorRepeatWrap = document.getElementById("xorRepeatWrap");
+    const inputText = document.getElementById("inputText");
+    const inputLabel = document.getElementById("inputLabel");
+    const inputHint = document.getElementById("inputHint");
+    const charCount = document.getElementById("charCount");
+    const runBtn = document.getElementById("runBtn");
+    const errorBox = document.getElementById("errorBox");
+    const resultBox = document.getElementById("resultBox");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultText = document.getElementById("resultText");
+    const otpKeyBox = document.getElementById("otpKeyBox");
+    const copyBtn = document.getElementById("copyBtn");
+
+    function syncUI() {
+      cipherBtns.forEach((b) => b.classList.toggle("active", b.dataset.cipher === state.cipher));
+      modeBtns.forEach((b) => b.classList.toggle("active", b.dataset.mode === state.mode));
+
+      document.getElementById("opts-double").style.display = state.cipher === "double" ? "block" : "none";
+      document.getElementById("opts-hill").style.display = state.cipher === "hill" ? "block" : "none";
+      document.getElementById("opts-xor").style.display = state.cipher === "xor" ? "block" : "none";
+
+      xorRepeatWrap.style.display = (state.cipher === "xor" && xorMode.value === "repeat") ? "block" : "none";
+
+      const isEncrypt = state.mode === "encrypt";
+      inputLabel.textContent = isEncrypt ? "Plaintext" : "Ciphertext";
+      runBtn.textContent = isEncrypt ? "Encrypt" : "Decrypt";
+
+      if (state.cipher === "xor" && xorMode.value === "otp") {
+        inputHint.textContent = isEncrypt
+          ? "Har encryption ke liye naya random Base64 key banega."
+          : "Decrypt ke liye format likhein: <Base64Ciphertext>|<Base64Key>";
+      } else if (state.cipher === "hill") {
+        inputHint.textContent = isEncrypt
+          ? "Spaces save hongi aur letters 3-block 'X' padding ke saath encrypt honge."
+          : "Ciphertext paste karein; spaces wapas aa jayenge.";
+      } else {
+        inputHint.textContent = isEncrypt
+          ? "Spaces aur text dono kaam karenge."
+          : "Ciphertext yahan paste karein.";
+      }
+
+      copyBtn.style.display = isEncrypt ? "inline-block" : "none";
+      charCount.textContent = `${inputText.value.length} chars`;
+    }
+
+    // --- 1. Double Columnar (2 Keys) ---
+    function getKeyOrder(key) {
+      const idx = Array.from({ length: key.length }, (_, i) => i);
+      idx.sort((a, b) => {
+        const ca = key[a].toLowerCase();
+        const cb = key[b].toLowerCase();
+        return ca === cb ? a - b : ca < cb ? -1 : 1;
+      });
+      return idx;
+    }
+
+    function colEnc(msg, order) {
+      const cols = order.length;
+      const rows = Math.ceil(msg.length / cols);
+      const grid = Array.from({ length: rows }, (_, r) =>
+        Array.from({ length: cols }, (_, c) => {
+          const i = r * cols + c;
+          return i < msg.length ? msg[i] : "_";
+        })
+      );
+
+      let out = "";
+      for (const c of order) {
+        for (let r = 0; r < rows; r++) {
+          out += grid[r][c];
+        }
+      }
+      return out;
+    }
+
+    function colDec(cip, order, expectedLen) {
+      const cols = order.length;
+      const totalLen = expectedLen && expectedLen > 0 ? expectedLen : cip.length;
+      const rows = Math.ceil(totalLen / cols);
+      const fullCols = totalLen % cols === 0 ? cols : totalLen % cols;
+
+      const colGrid = Array.from({ length: rows }, () => Array(cols).fill("_"));
+      let k = 0;
+
+      for (let i = 0; i < cols; i++) {
+        const origCol = order[i];
+        const colHeight = (fullCols === cols || origCol < fullCols) ? rows : rows - 1;
+        for (let r = 0; r < colHeight; r++) {
+          colGrid[r][origCol] = k < cip.length ? cip[k++] : "_";
+        }
+      }
+
+      let out = "";
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (r * cols + c < totalLen) {
+            out += colGrid[r][c];
+          }
+        }
+      }
+      return out;
+    }
+
+    function runDouble(mode, text, key1, key2) {
+      const k1 = key1.trim();
+      const k2 = key2.trim();
+      if (!text || !k1 || !k2) {
+        throw new Error("Text, Key 1 aur Key 2 teeno zaroori hain.");
+      }
+
+      const order1 = getKeyOrder(k1);
+      const order2 = getKeyOrder(k2);
+
+      if (mode === "encrypt") {
+        const lower = text.toLowerCase();
+        const r1 = colEnc(lower, order1);
+        const r2 = colEnc(r1, order2);
+        const mapKey = `${k1}::${k2}::${r2}`;
+        state.doubleMetaMap.set(mapKey, {
+          origLen: lower.length,
+          len1: r1.length,
+          len2: r2.length
+        });
+        return { output: r2 };
+      }
+
+      const mapKey = `${k1}::${k2}::${text}`;
+      const meta = state.doubleMetaMap.get(mapKey);
+      const r1 = colDec(text, order2, meta ? meta.len2 : text.length);
+      let plain = colDec(r1, order1, meta ? meta.len1 : r1.length);
+      if (meta) {
+        plain = plain.slice(0, meta.origLen);
+      }
+      return { output: plain };
+    }
+
+    // --- 2. Hill Cipher (3x3 with space restore) ---
+    const mod26 = (n) => ((n % 26) + 26) % 26;
+
+    function gcd(a, b) {
+      a = Math.abs(a);
+      b = Math.abs(b);
+      while (b) [a, b] = [b, a % b];
+      return a;
+    }
+
+    function inv26(a) {
+      a = mod26(a);
+      if (gcd(a, 26) !== 1) {
+        throw new Error("Hill key matrix invertible nahi hai (gcd(det, 26) != 1).");
+      }
+      for (let x = 1; x < 26; x++) {
+        if ((a * x) % 26 === 1) return x;
+      }
+      throw new Error("Modular inverse nahi mila.");
+    }
+
+    function parseHill(key) {
+      const clean = key.trim().toUpperCase();
+      if (!/^[A-Z]{9}$/.test(clean)) {
+        throw new Error("Hill key 9 A–Z letters ki honi chahiye.");
+      }
+      return [0, 1, 2].map((r) => [0, 1, 2].map((c) => clean.charCodeAt(r * 3 + c) - 65));
+    }
+
+    function det3(m) {
+      return mod26(
+        m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) -
+        m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
+        m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0])
+      );
+    }
+
+    function invHill(m) {
+      const invDet = inv26(det3(m));
+      const c = [
+        [
+          mod26(m[1][1] * m[2][2] - m[1][2] * m[2][1]),
+          mod26(-(m[1][0] * m[2][2] - m[1][2] * m[2][0])),
+          mod26(m[1][0] * m[2][1] - m[1][1] * m[2][0])
+        ],
+        [
+          mod26(-(m[0][1] * m[2][2] - m[0][2] * m[2][1])),
+          mod26(m[0][0] * m[2][2] - m[0][2] * m[2][0]),
+          mod26(-(m[0][0] * m[2][1] - m[0][1] * m[2][0]))
+        ],
+        [
+          mod26(m[0][1] * m[1][2] - m[0][2] * m[1][1]),
+          mod26(-(m[0][0] * m[1][2] - m[0][2] * m[1][0])),
+          mod26(m[0][0] * m[1][1] - m[0][1] * m[1][0])
+        ]
+      ];
+      return [0, 1, 2].map((r) => [0, 1, 2].map((col) => mod26(c[col][r] * invDet)));
+    }
+
+    function mul3(m, blk) {
+      return [0, 1, 2].map((r) => String.fromCharCode(65 + mod26(
+        m[r][0] * (blk.charCodeAt(0) - 65) +
+        m[r][1] * (blk.charCodeAt(1) - 65) +
+        m[r][2] * (blk.charCodeAt(2) - 65)
+      ))).join("");
+    }
+
+    function extractSpacePositions(text) {
+      const pos = [];
+      for (let i = 0; i < text.length; i++) {
+        if (text[i] === " ") pos.push(i);
+      }
+      return pos;
+    }
+
+    function restoreSpaces(lettersOnly, spacePositions, originalLength) {
+      let out = "";
+      let lIdx = 0;
+      let sIdx = 0;
+      for (let i = 0; i < originalLength; i++) {
+        if (sIdx < spacePositions.length && spacePositions[sIdx] === i) {
+          out += " ";
+          sIdx++;
+        } else if (lIdx < lettersOnly.length) {
+          out += lettersOnly[lIdx++];
+        }
+      }
+      return out;
+    }
+
+    function runHill(mode, text, key) {
+      const m = parseHill(key);
+      inv26(det3(m));
+      const cleanKey = key.trim().toUpperCase();
+
+      if (mode === "encrypt") {
+        const spacePositions = extractSpacePositions(text);
+        const originalLength = text.length;
+        let s = text.replace(/[^A-Za-z]/g, "").toUpperCase();
+        if (!s) throw new Error("Plaintext mein kam az kam 1 letter hona chahiye.");
+        while (s.length % 3 !== 0) s += "X";
+        let out = "";
+        for (let i = 0; i < s.length; i += 3) out += mul3(m, s.slice(i, i + 3));
+        state.hillSpaceMap.set(`${cleanKey}::${out}`, { spacePositions, originalLength });
+        return { output: out };
+      }
+
+      const s = text.replace(/[^A-Za-z]/g, "").toUpperCase();
+      if (!s || s.length % 3 !== 0) {
+        throw new Error("Ciphertext letters ki length 3 ka multiple honi chahiye.");
+      }
+      const inv = invHill(m);
+      let out = "";
+      for (let i = 0; i < s.length; i += 3) out += mul3(inv, s.slice(i, i + 3));
+
+      const meta = state.hillSpaceMap.get(`${cleanKey}::${text.trim()}`);
+      if (meta) {
+        out = restoreSpaces(out, meta.spacePositions, meta.originalLength);
+      }
+      return { output: out };
+    }
+
+    // --- 3. XOR / OTP ---
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+
+    function toB64(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function fromB64(str) {
+      const clean = str.trim();
+      const bin = atob(clean);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function runXor(mode, text, variant, keyStr) {
+      if (!text) throw new Error("Input text zaroori hai.");
+
+      if (variant === "otp") {
+        if (mode === "encrypt") {
+          const p = enc.encode(text);
+          const k = new Uint8Array(p.length);
+          crypto.getRandomValues(k);
+          const c = p.map((b, i) => b ^ k[i]);
+          return { output: toB64(c), otpKey: toB64(k) };
+        }
+        const parts = text.split("|");
+        if (parts.length !== 2) {
+          throw new Error("Decrypt ke liye <Base64Ciphertext>|<Base64Key> likhein.");
+        }
+        const c = fromB64(parts[0]);
+        const k = fromB64(parts[1]);
+        if (c.length !== k.length) {
+          throw new Error("Ciphertext aur key ki length match nahi karti.");
+        }
+        return { output: dec.decode(c.map((b, i) => b ^ k[i])) };
+      }
+
+      if (!keyStr) throw new Error("XOR key zaroori hai.");
+      const k = enc.encode(keyStr);
+      if (mode === "encrypt") {
+        const p = enc.encode(text);
+        return { output: toB64(p.map((b, i) => b ^ k[i % k.length])) };
+      }
+      const c = fromB64(text);
+      return { output: dec.decode(c.map((b, i) => b ^ k[i % k.length])) };
+    }
+
+    // --- Events ---
+    cipherBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        state.cipher = b.dataset.cipher;
+        resultBox.classList.remove("show");
+        errorBox.style.display = "none";
+        syncUI();
+      });
+    });
+
+    function setMode(newMode) {
+      state.mode = newMode;
+      resultBox.classList.remove("show");
+      errorBox.style.display = "none";
+      syncUI();
+    }
+
+    modeBtns.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+    xorMode.addEventListener("change", syncUI);
+    inputText.addEventListener("input", () => {
+      charCount.textContent = `${inputText.value.length} chars`;
+    });
+
+    runBtn.addEventListener("click", () => {
+      errorBox.style.display = "none";
+      otpKeyBox.style.display = "none";
+      try {
+        let res;
+        if (state.cipher === "double") {
+          res = runDouble(
+            state.mode,
+            inputText.value,
+            document.getElementById("doubleKey1").value,
+            document.getElementById("doubleKey2").value
+          );
+        } else if (state.cipher === "hill") {
+          res = runHill(state.mode, inputText.value, document.getElementById("hillKey").value);
+        } else {
+          res = runXor(state.mode, inputText.value, xorMode.value, document.getElementById("xorKey").value);
+        }
+
+        state.lastOutput = res.output;
+        state.lastOtpKey = res.otpKey || "";
+        resultTitle.textContent = state.mode === "encrypt" ? "Encrypted Output" : "Decrypted Output";
+        resultText.textContent = res.output;
+
+        if (state.mode === "encrypt" && res.otpKey) {
+          otpKeyBox.textContent = `OTP Key (Base64): ${res.otpKey}`;
+          otpKeyBox.style.display = "block";
+        }
+
+        copyBtn.style.display = state.mode === "encrypt" ? "inline-block" : "none";
+        resultBox.classList.add("show");
+      } catch (e) {
+        resultBox.classList.remove("show");
+        errorBox.textContent = e.message;
+        errorBox.style.display = "block";
+      }
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      if (state.mode !== "encrypt" || !state.lastOutput) return;
+      const toDecryptInput = (state.cipher === "xor" && xorMode.value === "otp" && state.lastOtpKey)
+        ? `${state.lastOutput}|${state.lastOtpKey}`
+        : state.lastOutput;
+
+      try {
+        await navigator.clipboard.writeText(toDecryptInput);
+      } catch (_) {}
+
+      setMode("decrypt");
+      inputText.value = toDecryptInput;
+      charCount.textContent = `${inputText.value.length} chars`;
+      inputText.focus();
+    });
+
+    syncUI();
+  </script>
+</body>
+</html>
